@@ -53,15 +53,8 @@ jobs:
         run: test -d src/reader_workbench && uv run --locked python -m compileall -q src/reader_workbench
       - name: Build distributions
         run: uv build --no-sources
-      - name: Smoke-test built wheel
-        run: |
-          python -m venv .tmp/wheel-smoke
-          .tmp/wheel-smoke/bin/python -m pip install dist/*.whl
-          .tmp/wheel-smoke/bin/python -m pip check
-          .tmp/wheel-smoke/bin/python -c 'import importlib.util; import reader_workbench; assert importlib.util.find_spec("reader") is None'
-          .tmp/wheel-smoke/bin/reader --version
-          .tmp/wheel-smoke/bin/reader plugins --format json > /dev/null
-          .tmp/wheel-smoke/bin/reader protocols --format json > /dev/null
+      - name: Smoke-test built wheel and sdist
+        run: bash .github/scripts/smoke-distributions.sh dist
       - name: Verify distribution metadata
         run: uv run --locked twine check dist/*
 

@@ -89,20 +89,11 @@ def test_ci_runs_a_nonempty_portable_integration_gate() -> None:
     assert integration["run"] == "uv run --locked pytest -q -m integration --maxfail=1"
 
 
-def test_package_and_release_smoke_tests_use_normal_pip_resolution() -> None:
+def test_package_and_release_smoke_test_both_distributions() -> None:
     for workflow_name, job_name in (("checks.yaml", "package"), ("release.yaml", "build")):
         steps = _workflow(workflow_name)["jobs"][job_name]["steps"]
-        smoke = next(step for step in steps if step.get("name") == "Smoke-test built wheel")
-        command = smoke["run"]
-
-        assert "python -m venv .tmp/wheel-smoke" in command
-        assert "python -m pip install dist/*.whl" in command
-        assert "python -m pip check" in command
-        assert "import reader_workbench" in command
-        assert 'find_spec("reader") is None' in command
-        assert "bin/reader --version" in command
-        assert "bin/reader plugins --format json" in command
-        assert "bin/reader protocols --format json" in command
+        smoke = next(step for step in steps if step.get("name") == "Smoke-test built wheel and sdist")
+        assert smoke["run"] == "bash .github/scripts/smoke-distributions.sh dist"
 
 
 def test_coverage_upload_has_repository_context_and_fails_closed() -> None:
